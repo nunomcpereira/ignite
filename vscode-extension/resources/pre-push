@@ -67,7 +67,7 @@
 #                         `ignite scan` without --fast) even when this is on.
 #
 # Delta check: a full run records the pushed commit in the local (untracked)
-# .git/ignite-last-validated-ok. The next push skips the check entirely if
+# <git-dir>/ignite-last-validated-ok. The next push skips the check entirely if
 # the working tree at HEAD is byte-identical to that commit's tree (ignoring
 # .ignite/acknowledgments.md) - i.e. re-pushing code that already fully
 # passed, with at most an override justification edited. Any real source
@@ -101,7 +101,8 @@ if ! command -v ignite > /dev/null 2>&1; then
 fi
 
 REPO_PATH="$(git rev-parse --show-toplevel)"
-STATE_FILE="$REPO_PATH/.git/ignite-last-validated-ok"
+# Not "$REPO_PATH/.git/...": in a linked worktree .git is a file, not a dir.
+STATE_FILE="$(git rev-parse --absolute-git-dir)/ignite-last-validated-ok"
 CURRENT_SHA="$(git rev-parse HEAD)"
 REVIEW_FILE="${IGNITE_REVIEW_FILE:-$REPO_PATH/.ignite/acknowledgments.md}"
 
